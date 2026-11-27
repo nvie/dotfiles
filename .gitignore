@@ -158,6 +158,7 @@
 /.srl
 /.ssh
 /.subversion
+/.swiftpm/
 /.tmux.conf
 /.tox
 /.tsd-cache/
