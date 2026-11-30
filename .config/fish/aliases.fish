@@ -361,7 +361,7 @@ function p -d "Start the best Python shell that is available"
         end
     end
 
-    if test -z $cmd
+    if test -z "$cmd"
         set -l interpreters (which bpython 2>/dev/null; which ipython 2>/dev/null; which python 2>/dev/null)
 
         if test -z "$interpreters"
