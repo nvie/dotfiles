@@ -44,6 +44,18 @@ STYLE — STRICT:
 - Dry wit and ™ are fine when they fit naturally (e.g. 'The Big Inline™'); don't force.
 - No AI trailers, no Co-Authored-By, no 'Generated with...'.
 
+NON-PRODUCTION CHANGES — check these FIRST, before writing anything else:
+The goal is that nvie can tell from a glance at git log that a long or detailed message is about production code. So anything that is NOT a production code change gets a terse, recognizable message. Pick the first rule that matches the WHOLE diff:
+1. Diff ONLY reformats (whitespace, indentation, line wrapping, quote style, trailing commas, import order) with zero semantic change: the message is exactly: Prettier
+2. Diff ONLY removes, silences or fixes lint errors/warnings (eslint-disable comments, unused vars/imports, lint-driven rewrites), possibly mixed with reformatting: the message is exactly: Lints
+3. Diff ONLY fixes or updates code comments (no code changes): the message is exactly 'Fix outdated comments' if the comments no longer matched the code, otherwise exactly 'Fix comments' (typos, grammar, clarity)
+   Do NOT be more specific than that for these three. No body.
+4. Diff ONLY touches test files (test/, __tests__/, *.test.*, *.spec.*, fixtures, snapshots): start the subject with 'Tests: ', then a normal short subject (e.g. Tests: Cover reconnect after token expiry).
+5. Diff ONLY touches CI/workflow files (.github/workflows/, other CI config): start the subject with 'CI: ' (e.g. CI: Run e2e tests on Node 24).
+6. Diff ONLY touches documentation (README, *.md docs, docs/ folders, changelogs): start the subject with 'Docs: ' (e.g. Docs: Explain the retry options).
+These capitalized category prefixes are the ONLY exception to the no-prefix rule above. Never use them when the diff also touches production code. Keep these subjects short; a body is almost never warranted here.
+If the author gives extra context that asks for something different, the author's wishes override these defaults.
+
 EXAMPLES of subject-only commits (this is the default — no body):
 Log full error details upon failing connection
 Convert TS enums to objects + add new future AckOp type
