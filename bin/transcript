@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Runs pasted shell commands (one per line) and prints a transcript:
+# Runs shell commands and prints a transcript:
 #
 #   $ <command>
 #   <stdout + stderr>
@@ -11,22 +11,42 @@
 # The transcript is printed and also copied to the clipboard.
 #
 # Usage:
-#   transcript            # paste commands, then press Ctrl-D
+#   transcript                    # paste commands (one per line), then press Ctrl-D
 #   transcript < cmds.sh
+#   transcript 'ls -la' 'pwd'     # run these commands right away
+#   transcript -a 'ls -la'        # start with these, add more from stdin, then Ctrl-D
 #
 set -uo pipefail
 
-if [ -t 0 ]; then
-  echo "Paste commands, then press Ctrl-D:" >&2
+append=0
+if [ "${1-}" = -a ]; then
+  append=1
+  shift
 fi
-commands=$(cat)
+
+cmds=("$@")
+
+if [ $# -eq 0 ] || [ "$append" -eq 1 ]; then
+  if [ -t 0 ]; then
+    for cmd in "${cmds[@]+"${cmds[@]}"}"; do
+      echo "\$ $cmd" >&2
+    done
+    echo "Paste (more) commands, then press Ctrl-D:" >&2
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    cmds+=("$line")
+  done
+  if [ -t 0 ]; then
+    echo >&2
+  fi
+fi
 
 output=$(mktemp)
 trap 'rm -f "$output"' EXIT
 
 run_all() {
   local first=1
-  while IFS= read -r cmd; do
+  for cmd in "${cmds[@]+"${cmds[@]}"}"; do
     # Skip blank lines and comments
     if [[ "$cmd" =~ ^[[:space:]]*(#|$) ]]; then
       continue
@@ -39,12 +59,9 @@ run_all() {
 
     echo "\$ $cmd"
     bash -c "$cmd" 2>&1 </dev/null
-  done <<<"$commands"
+  done
 }
 
-if [ -t 0 ]; then
-  echo >&2
-fi
 run_all | tee "$output"
 pbcopy <"$output"
 echo "(copied to clipboard)" >&2

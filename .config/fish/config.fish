@@ -189,6 +189,27 @@ function fish_user_key_bindings
     bind \ey 'commandline -b | pbcopy'
     bind \e'>' 'commandline -a -- "| shiftr"'
     bind \e'<' 'commandline -a -- "| shiftl"'
+    bind \et transcript-commandline
+    bind \eT 'transcript-commandline -a'
+end
+
+# Rewrites the command line into a transcript invocation, one arg per
+# non-blank line, e.g. `transcript 'ls -la' pwd 'echo hey!'`, and runs it. If
+# the command line already is a transcript invocation, only its flags change.
+function transcript-commandline
+    set -l line transcript $argv
+    set -l buf (commandline -b | string collect)
+    set -l rx '^\s*transcript(\s+-a)?(\s+|$)'
+    if string match -qr -- $rx $buf
+        set -l rest (string replace -r -- $rx '' $buf)
+        test -n "$rest"; and set -a line $rest
+    else
+        for cmd in (string split \n -- $buf)
+            string match -qr '\S' -- $cmd; and set -a line (string escape -- $cmd)
+        end
+    end
+    commandline -r -- (string join -- ' ' $line)
+    commandline -f execute
 end
 # }}}
 
