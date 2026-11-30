@@ -239,10 +239,6 @@ end
 direnv hook fish | source
 # }}}
 
-# iTerm shell integration {{{
-test -e ~/.iterm2_shell_integration.fish; and source ~/.iterm2_shell_integration.fish
-# }}}
-
 # Local secrets — gitignored, not in the public repo {{{
 test -f ~/.config/fish/secrets.fish; and source ~/.config/fish/secrets.fish
 # }}}
