@@ -48,7 +48,7 @@ function lsd -d 'List only directories (in the current dir)'
 end
 
 # Colorized cat (will guess file type based on contents)
-alias ccat 'pygmentize -g'
+abbr -a ccat 'pygmentize -g'
 
 alias g git
 alias c clear
@@ -63,9 +63,9 @@ alias notes 'rg --hidden --glob=!.git/ "TODO|HACK|FIXME|OPTIMIZE"'
 alias vd viewdown
 
 # Common typos I make
-alias gaa 'git aa'
-alias gst 'git st'
-alias gpr 'git pr'
+abbr -a gaa 'git aa'
+abbr -a gst 'git st'
+abbr -a gpr 'git pr'
 alias gcm 'git commit-with-sonnet -y'
 
 alias m make
@@ -313,10 +313,10 @@ function vts -d 'Opens all files with TypeScript issues in Vim'
 end
 
 # alias git hub
-alias gti git
+abbr -a gti git
 alias a 'git amend --allow-empty --no-verify'
-alias gs 'git status -s'
-alias gb 'git recent-branches 2.days.ago'
+abbr -a gs 'git status -s'
+abbr -a gb 'git recent-branches 2.days.ago'
 alias ggco 'git iswitch'
 alias ggbd 'git branch -D (git local-branches | grep -vxEe "$(git current-branch)" | fzf)'
 alias fl 'clear; and flow-limit'
@@ -452,8 +452,8 @@ function take
     set -l dir $argv[1]
     mkdir -p $dir; and cd $dir
 end
-alias cx 'chmod +x'
-alias c-x 'chmod -x'
+abbr -a cx 'chmod +x'
+abbr -a c-x 'chmod -x'
 
 # }}}
 
@@ -638,14 +638,14 @@ alias tl 'turboshhhh_or_npm lint'
 alias tlp 'turbo_or_npm lint:package'
 alias tf 'turbo_or_npm format'
 alias tp 'turbo_or_npm package'
-alias ncu 'npx npm-check-updates --interactive'
-alias ncuw 'npx npm-check-updates --interactive --root --workspaces'
+abbr -a ncu 'npx npm-check-updates --interactive'
+abbr -a ncuw 'npx npm-check-updates --interactive --root --workspaces'
 
 # Quick bisecting
-alias gbr 'git bisect reset'
+abbr -a gbr 'git bisect reset'
 alias gbs 'cd (git root) && git bisect start (git current-branch) (git merge-base (git current-branch) main)'
-alias good 'git bisect good'
-alias bad 'git bisect bad'
+abbr -a good 'git bisect good'
+abbr -a bad 'git bisect bad'
 
 # Worktrees
 # `wl` is the one entry point: on a TTY it opens the interactive picker
