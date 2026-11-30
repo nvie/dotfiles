@@ -82,7 +82,9 @@ function fish_prompt
     else
         printf ' in '
         set_color $fish_color_cwd
-        printf '%s' (echo $PWD | sed -e "s|^$HOME|~|" -e 's|^/private||' -e 's|~/Projects/liveblocks/||')
+        set -l dir (string replace -r -- '^'(string escape --style=regex -- $HOME) '~' $PWD)
+        set dir (string replace -r -- '^/private' '' $dir)
+        printf '%s' (string replace -- '~/Projects/liveblocks/' '' $dir)
         set_color normal
 
         git_prompt
@@ -126,7 +128,7 @@ end
 function git_current_branch -d 'Prints a human-readable representation of the current branch'
     set -l ref (git symbolic-ref HEAD 2>/dev/null; or git rev-parse --short HEAD 2>/dev/null)
     if test -n "$ref"
-        echo $ref | sed -e s,refs/heads/,,
+        string replace -- refs/heads/ '' $ref
         return 0
     end
 end
