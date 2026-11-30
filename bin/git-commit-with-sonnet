@@ -1,21 +1,42 @@
 #!/bin/sh
 # Draft a commit message with Sonnet, then open editor (or commit straight away with --yolo)
+# With --amend, rewrite the message of HEAD from scratch (plus any staged changes)
 
 set -u
 
 yolo=0
+amend=0
 context=""
 
 for arg in "$@"; do
     case "$arg" in
-        -y|--yolo) yolo=1 ;;
+        --yolo) yolo=1 ;;
+        --amend) amend=1 ;;
+        -*[!ya]*|-) context="${context:+$context }$arg" ;;
+        -*)
+            # Combined short flags, e.g. -ya
+            case "$arg" in *y*) yolo=1 ;; esac
+            case "$arg" in *a*) amend=1 ;; esac
+            ;;
         *) context="${context:+$context }$arg" ;;
     esac
 done
 
-if git diff --staged --quiet; then
-    echo "No staged changes." >&2
-    exit 1
+if [ "$amend" -eq 1 ]; then
+    if ! git rev-parse -q --verify HEAD > /dev/null; then
+        echo "No commit to amend." >&2
+        exit 1
+    fi
+    # Describe everything the amended commit will contain: HEAD's own changes
+    # plus anything staged on top. A root commit is diffed against the empty tree.
+    base=$(git rev-parse -q --verify HEAD~1 || git hash-object -t tree /dev/null)
+    diff_cmd() { git diff --staged "$base"; }
+else
+    if git diff --staged --quiet; then
+        echo "No staged changes." >&2
+        exit 1
+    fi
+    diff_cmd() { git diff --staged; }
 fi
 
 if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
@@ -80,7 +101,7 @@ msgfile=$(mktemp)
 trap 'rm -f "$respfile" "$msgfile"' EXIT
 
 echo "Generating commit message with Sonnet..." >&2
-git diff --staged | jq -Rs --arg sys "$system_prompt" --arg ctx "$context" '{
+diff_cmd | jq -Rs --arg sys "$system_prompt" --arg ctx "$context" '{
     model: "claude-sonnet-5-5",
     max_tokens: 2000,
     system: $sys,
@@ -130,8 +151,17 @@ trap 'rm -f "$respfile" "$msgfile" "$wrapfile"' EXIT
 } > "$wrapfile"
 mv "$wrapfile" "$msgfile"
 
-if [ "$yolo" -eq 1 ]; then
-    git commit -F "$msgfile"
+if [ "$amend" -eq 1 ]; then
+    # --amend already keeps the author date; also keep the committer date
+    GIT_COMMITTER_DATE=$(git log -1 --format=%cd --date=raw HEAD)
+    export GIT_COMMITTER_DATE
+    set -- --amend
 else
-    git commit -e -F "$msgfile"
+    set --
+fi
+
+if [ "$yolo" -eq 1 ]; then
+    git commit "$@" -F "$msgfile"
+else
+    git commit "$@" -e -F "$msgfile"
 fi
