@@ -3,38 +3,38 @@
 
 set -gx PATH /bin
 
-append-to-path /sbin
-append-to-path /usr/bin
-append-to-path /usr/local/bin
-append-to-path /usr/sbin
-append-to-path ~/bin
-append-to-path ~/.cargo/bin
-append-to-path ~/Projects/syncfrom
-append-to-path ~/Projects/linenos/bin
-append-to-path "/Applications/Ghostty.app/Contents/MacOS"
-append-to-path ~/Projects/liveblocks/liveblocks/scripts
+fish_add_path --path --append /sbin
+fish_add_path --path --append /usr/bin
+fish_add_path --path --append /usr/local/bin
+fish_add_path --path --append /usr/sbin
+fish_add_path --path --append ~/bin
+fish_add_path --path --append ~/.cargo/bin
+fish_add_path --path --append ~/Projects/syncfrom
+fish_add_path --path --append ~/Projects/linenos/bin
+fish_add_path --path --append "/Applications/Ghostty.app/Contents/MacOS"
+fish_add_path --path --append ~/Projects/liveblocks/liveblocks/scripts
 
 # Bun
 set --export BUN_INSTALL "$HOME/.bun"
-append-to-path "$BUN_INSTALL/bin"
+fish_add_path --path --append "$BUN_INSTALL/bin"
 
 # pnpm
 set -gx PNPM_HOME "$HOME/Library/pnpm"
 
-# prepend-to-path /opt/homebrew/opt/node@18/bin
-prepend-to-path /opt/homebrew/sbin
-prepend-to-path /opt/homebrew/bin
-prepend-to-path /opt/homebrew/opt/postgresql@17/bin
+# fish_add_path --path --move /opt/homebrew/opt/node@18/bin
+fish_add_path --path --move /opt/homebrew/sbin
+fish_add_path --path --move /opt/homebrew/bin
+fish_add_path --path --move /opt/homebrew/opt/postgresql@17/bin
 
 # Ahead of Homebrew on purpose: locally built (or pipx-installed) tools should
 # take precedence over the Homebrew copy of the same name.
-prepend-to-path ~/.local/bin
+fish_add_path --path --move ~/.local/bin
 
 # Old MySQL version (5.7)
-# append-to-path /opt/homebrew/Cellar/mysql@5.7/5.7.37/bin
+# fish_add_path --path --append /opt/homebrew/Cellar/mysql@5.7/5.7.37/bin
 
 # Old MongoDB version (3.0) for Sleutelzorg/Heroku
-# append-to-path /usr/local/opt/mongodb@3.0/bin
+# fish_add_path --path --append /usr/local/opt/mongodb@3.0/bin
 
 # Python: source pyenv config for fish
 set -gx PIP_DOWNLOAD_CACHE ~/Library/Caches/pip-downloads
