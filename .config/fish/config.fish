@@ -243,8 +243,6 @@ direnv hook fish | source
 test -f ~/.config/fish/secrets.fish; and source ~/.config/fish/secrets.fish
 # }}}
 
-set -gx __fish_initialized 1
-
 # Nvm {{{
 
 load_nvm >/dev/stderr
