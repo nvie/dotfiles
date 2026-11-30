@@ -189,16 +189,16 @@ end
 
 # Key bindings {{{
 function fish_user_key_bindings
-    bind \ec append-copy
-    bind \ep prepend-paste
-    bind \ev prepend-vim
-    bind \ea search-for-pboard
-    bind \ew 'commandline -i -- "Σ"'
-    bind \ey 'commandline -b | pbcopy'
-    bind \e'>' 'commandline -a -- "| shiftr"'
-    bind \e'<' 'commandline -a -- "| shiftl"'
-    bind \et transcript-commandline
-    bind \eT 'transcript-commandline -a'
+    bind alt-c append-copy
+    bind alt-p prepend-paste
+    bind alt-v prepend-vim
+    bind alt-a search-for-pboard
+    bind alt-w 'commandline -i -- "Σ"'
+    bind alt-y 'commandline -b | pbcopy'
+    bind alt-\> 'commandline -a -- "| shiftr"'
+    bind alt-\< 'commandline -a -- "| shiftl"'
+    bind alt-t transcript-commandline
+    bind alt-T 'transcript-commandline -a'
 end
 
 # Rewrites the command line into a transcript invocation, one arg per
