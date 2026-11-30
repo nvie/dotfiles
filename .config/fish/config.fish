@@ -2,8 +2,16 @@
 
 # Fish prompt/color config {{{
 
-#set fish_color_hostname 'a67523'
 set -gx fish_greeting ''
+
+# Colors: fish's default theme, with these overrides
+set -g fish_color_command 2677dd # fish 3.0 blue (005fd7), 15% lighter
+set -g fish_color_comment 888 --italics
+set -g fish_color_error red
+set -g fish_color_operator 769ecd --bold # ~, *, $ etc.: param color, bold
+set -g fish_color_param 769ecd # Ghostty blue (5486c0), 20% lighter
+set -g fish_color_quote green
+set -g fish_color_redirection magenta
 
 function fish_prompt
     set last_status $status
@@ -210,8 +218,7 @@ function transcript-commandline
     end
     commandline -r -- (string join -- ' ' $line)
     commandline -f execute
-end
-# }}}
+end # }}}
 
 # Interactive/login shells {{{
 if status is-login
