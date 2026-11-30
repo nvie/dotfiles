@@ -38,7 +38,7 @@ fish_add_path --path --move ~/.local/bin
 
 # Python: source pyenv config for fish
 set -gx PIP_DOWNLOAD_CACHE ~/Library/Caches/pip-downloads
-set -Ux PYENV_ROOT $HOME/.pyenv
+set -gx PYENV_ROOT $HOME/.pyenv
 status is-login; and pyenv init --path | source
 pyenv init - | source
 
