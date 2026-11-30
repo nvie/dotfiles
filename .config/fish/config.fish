@@ -13,10 +13,27 @@ set -g fish_color_param 769ecd # Ghostty blue (5486c0), 20% lighter
 set -g fish_color_quote green
 set -g fish_color_redirection magenta
 
+# Re-render the prompt in a compact form once a command is submitted, so
+# scrollback doesn't repeat the full header for every command
+set -g fish_transient_prompt 1
+
 function fish_prompt
     set last_status $status
 
     echo ' '
+
+    if contains -- --final-rendering $argv
+        set_color brblack
+        printf '(%s) ' (date +%H:%M)
+        set_color normal
+        if test $last_status -ne 0
+            set_color white -o
+            printf '[%d] ' $last_status
+            set_color normal
+        end
+        printf '$ '
+        return
+    end
 
     set user (whoami)
 
