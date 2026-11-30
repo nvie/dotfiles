@@ -223,6 +223,7 @@ end
 # Rewrites the command line into a transcript invocation, one arg per
 # non-blank line, e.g. `transcript 'ls -la' pwd 'echo hey!'`, and runs it. If
 # the command line already is a transcript invocation, only its flags change.
+# History gets the original command line, not the transcript invocation.
 function transcript-commandline
     set -l line transcript $argv
     set -l buf (commandline -b | string collect)
@@ -234,9 +235,22 @@ function transcript-commandline
         for cmd in (string split \n -- $buf)
             string match -qr '\S' -- $cmd; and set -a line (string escape -- $cmd)
         end
+        string match -qr '\S' -- $buf; and history append -- $buf
     end
+    set -g __transcript_skip_history
     commandline -r -- (string join -- ' ' $line)
     commandline -f execute
+end
+
+# Same as fish's default (skip commands starting with a space), plus skipping
+# the one command line that transcript-commandline just submitted
+function fish_should_add_to_history
+    if set -q __transcript_skip_history
+        set -e __transcript_skip_history
+        return 1
+    end
+    string match -q -- ' *' $argv[1]; and return 1
+    return 0
 end # }}}
 
 # Interactive/login shells {{{
