@@ -1,0 +1,45 @@
+#!/bin/sh
+# Keep the Mac awake while any Claude Code session is busy, or has Remote
+# Control on and went idle less than GRACE seconds ago. On AC power, also keep
+# it awake with the lid closed. Otherwise, let it sleep normally.
+#
+# Run every 60s by launchd. Stateless: each run decides from scratch, based on
+# the session files Claude Code itself maintains. These are undocumented:
+#   ~/.claude/sessions/<pid>.json
+#     status           "busy" | "idle"
+#     statusUpdatedAt  ms since epoch
+#     bridgeSessionId  present iff Remote Control is on
+GRACE=3600
+JQ=/opt/homebrew/bin/jq
+SESSIONS="$HOME/.claude/sessions"
+
+log() { echo "$(date '+%F %T') $*"; }
+
+# Pids of sessions that want the Mac awake, per their session file
+candidate_pids() {
+  set -- "$SESSIONS"/*.json
+  [ -e "$1" ] || return 0
+  "$JQ" -r --argjson cutoff "$(( ($(date +%s) - GRACE) * 1000 ))" '
+    select(.status == "busy" or (.bridgeSessionId != null and .statusUpdatedAt > $cutoff))
+    | .pid
+  ' "$@"
+}
+
+# Session files outlive crashed sessions, so check the pid is still a claude
+awake=0
+pids=$(candidate_pids) || log "failed to read some of $SESSIONS/*.json" >&2
+for pid in $pids; do
+  if [ "$(ps -o comm= -p "$pid")" = claude ]; then awake=1; break; fi
+done
+
+lid=0
+if [ "$awake" = 1 ]; then
+  # Renewed every run; lapses by itself ~2 runs after the last renewal
+  caffeinate -i -t 180 </dev/null >/dev/null 2>&1 &
+  pmset -g batt | grep -q "AC Power" && lid=1
+fi
+
+have=$(pmset -g | awk '/SleepDisabled/ {print $2}')
+[ "${have:-0}" = "$lid" ] && exit 0
+log "disablesleep ${have:-0} -> $lid"
+exec sudo -n /usr/bin/pmset -a disablesleep "$lid"
