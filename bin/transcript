@@ -15,14 +15,20 @@
 #   transcript < cmds.sh
 #   transcript 'ls -la' 'pwd'     # run these commands right away
 #   transcript -a 'ls -la'        # start with these, add more from stdin, then Ctrl-D
+#   transcript -b 'for x in a b; do echo $x; done'   # run with bash instead of fish
 #
 set -uo pipefail
 
 append=0
-if [ "${1-}" = -a ]; then
-  append=1
+shell=fish
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -a) append=1 ;;
+    -b) shell=bash ;;
+    *) break ;;
+  esac
   shift
-fi
+done
 
 cmds=("$@")
 
@@ -58,7 +64,7 @@ run_all() {
     first=0
 
     echo "\$ $cmd"
-    bash -c "$cmd" 2>&1 </dev/null
+    "$shell" -c "$cmd" 2>&1 </dev/null
   done
 }
 

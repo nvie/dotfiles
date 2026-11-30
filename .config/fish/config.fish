@@ -227,7 +227,7 @@ end
 function transcript-commandline
     set -l line transcript $argv
     set -l buf (commandline -b | string collect)
-    set -l rx '^\s*transcript(\s+-a)?(\s+|$)'
+    set -l rx '^\s*transcript(\s+-[ab])*(\s+|$)'
     if string match -qr -- $rx $buf
         set -l rest (string replace -r -- $rx '' $buf)
         test -n "$rest"; and set -a line $rest
