@@ -235,8 +235,8 @@ load_nvm >/dev/stderr
 # }}}
 
 # pnpm
-set -gx PNPM_HOME "/Users/nvie/Library/pnpm"
+set -gx PNPM_HOME /Users/nvie/Library/pnpm
 if not string match -q -- "$PNPM_HOME/bin" $PATH
-  set -gx PATH "$PNPM_HOME/bin" $PATH
+    set -gx PATH "$PNPM_HOME/bin" $PATH
 end
 # pnpm end
