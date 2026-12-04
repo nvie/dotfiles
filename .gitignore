@@ -155,6 +155,7 @@
 /.s3cfg
 /.serverless
 /.serverlessrc
+/.snapai/
 /.srl
 /.ssh
 /.subversion
