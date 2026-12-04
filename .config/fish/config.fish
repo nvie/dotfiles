@@ -218,6 +218,7 @@ function fish_user_key_bindings
     bind alt-\< 'commandline -a -- "| shiftl"'
     bind alt-t transcript-commandline
     bind alt-T 'transcript-commandline -a'
+    bind ctrl-s stash-commandline
 end
 
 # Rewrites the command line into a transcript invocation, one arg per
